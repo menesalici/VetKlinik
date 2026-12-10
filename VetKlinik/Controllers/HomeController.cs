@@ -1,18 +1,36 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext db) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var model = new HomeViewModel
+        {
+            Clinic = await db.Clinics.AsNoTracking().FirstOrDefaultAsync(),
+            Services = await db.Services.AsNoTracking()
+                .Where(s => s.IsActive)
+                .OrderBy(s => s.Name)
+                .ToListAsync(),
+            Veterinarians = await db.Veterinarians.AsNoTracking()
+                .Where(v => v.IsActive)
+                .Include(v => v.Specialties)
+                .OrderBy(v => v.FirstName)
+                .ToListAsync()
+        };
+        return View(model);
     }
 
-    public IActionResult Privacy()
+    // 404, 403 vb. durum kodları için ortak sayfa
+    public IActionResult HttpStatus(int code)
     {
+        ViewData["Code"] = code;
         return View();
     }
 
