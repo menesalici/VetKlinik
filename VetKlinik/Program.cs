@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Infrastructure;
 using VetKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,7 +40,23 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Model binding hata mesajları varsayılan olarak İngilizce, Türkçeye çeviriyorum
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustBeANumberAccessor(field => $"{field} alanına geçerli bir sayı giriniz.");
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' değeri {field} için geçerli değil.");
+    messages.SetValueIsInvalidAccessor(value => $"'{value}' değeri geçerli değil.");
+    messages.SetMissingBindRequiredValueAccessor(field => $"{field} alanı zorunludur.");
+    messages.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+    messages.SetMissingKeyOrValueAccessor(() => "Bu alan zorunludur.");
+    messages.SetUnknownValueIsInvalidAccessor(field => $"Girilen değer {field} için geçerli değil.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"'{value}' değeri geçerli değil.");
+    messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
+    messages.SetNonPropertyValueMustBeANumberAccessor(() => "Geçerli bir sayı giriniz.");
+
+    options.ModelMetadataDetailsProviders.Add(new TurkishValidationMetadataProvider());
+});
 
 // Türkçe karakterler HTML'de &#x15F; gibi kodlanmadan yazılsın
 builder.Services.Configure<WebEncoderOptions>(options =>

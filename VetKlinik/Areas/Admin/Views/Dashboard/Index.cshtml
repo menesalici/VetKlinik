@@ -18,3 +18,9 @@
         <div class="text-muted small">Onay Bekleyen Randevu</div><div class="fs-3 fw-semibold">@ViewData["PendingCount"]</div>
     </div></div></div>
 </div>
+
+<h2 class="h5 mt-5 mb-3">Yönetim</h2>
+<div class="list-group shadow-sm" style="max-width: 520px">
+    <a asp-controller="Services" asp-action="Index" class="list-group-item list-group-item-action">Hizmetler</a>
+    <a asp-controller="Clinic" asp-action="Edit" class="list-group-item list-group-item-action">Klinik Bilgileri ve Çalışma Saatleri</a>
+</div>
