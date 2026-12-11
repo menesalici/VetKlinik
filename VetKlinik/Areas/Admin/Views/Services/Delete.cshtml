@@ -1,0 +1,34 @@
+@model Service
+@{
+    ViewData["Title"] = "Hizmet Sil";
+    var appointmentCount = (int)(ViewData["AppointmentCount"] ?? 0);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Hizmet Sil</h1>
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <p><strong>@Model.Name</strong> hizmetini silmek istediğinize emin misiniz?</p>
+                <p class="small text-muted mb-3">@Model.DurationMinutes dk · @Model.Price.ToString("C2")</p>
+
+                @if (appointmentCount > 0)
+                {
+                    <div class="alert alert-warning">
+                        Bu hizmete ait @appointmentCount randevu var, bu yüzden silinemez.
+                        Hizmeti düzenleyip <strong>pasif</strong> yapabilirsiniz.
+                    </div>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+                }
+                else
+                {
+                    <form asp-action="Delete" method="post" class="d-inline">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    </form>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </div>
+    </div>
+</div>
