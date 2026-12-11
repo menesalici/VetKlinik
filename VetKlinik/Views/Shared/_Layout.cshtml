@@ -1,3 +1,4 @@
+@using VetKlinik.Data
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -29,6 +30,12 @@
                         <li class="nav-item">
                             <a class="nav-link" href="/#hekimler">Hekimlerimiz</a>
                         </li>
+                        @if (User.IsInRole(Roles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim Paneli</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
