@@ -1,0 +1,59 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">@Model.FullName</h1>
+            @if (!Model.IsActive)
+            {
+                <span class="badge text-bg-secondary">Pasif</span>
+            }
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Giriş E-postası</dt>
+                    <dd class="col-sm-8">@(Model.User?.Email ?? "-")</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Phone)</dt>
+                    <dd class="col-sm-8">@(Model.Phone ?? "-")</dd>
+                    <dt class="col-sm-4">Uzmanlık Alanları</dt>
+                    <dd class="col-sm-8">
+                        @foreach (var specialty in Model.Specialties)
+                        {
+                            <span class="badge text-bg-light border me-1">@specialty.Name</span>
+                        }
+                    </dd>
+                    <dt class="col-sm-4">Verebildiği Hizmetler</dt>
+                    <dd class="col-sm-8">@string.Join(", ", Model.Services.OrderBy(s => s.Name).Select(s => s.Name))</dd>
+                    <dt class="col-sm-4">Randevu Sayısı</dt>
+                    <dd class="col-sm-8">@ViewData["AppointmentCount"]</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Haftalık Çalışma Saatleri</div>
+            <ul class="list-group list-group-flush">
+                @if (Model.Availabilities.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Tanımlı çalışma saati yok.</li>
+                }
+                @foreach (var slot in Model.Availabilities.OrderBy(a => a.DayOfWeek.WeekOrder()).ThenBy(a => a.StartTime))
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@slot.DayOfWeek.ToTurkish()</span>
+                        <span>@slot.StartTime.ToString("HH\\:mm") - @slot.EndTime.ToString("HH\\:mm")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <a asp-action="Availability" asp-route-id="@Model.Id" class="btn btn-outline-primary">Saatleri Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

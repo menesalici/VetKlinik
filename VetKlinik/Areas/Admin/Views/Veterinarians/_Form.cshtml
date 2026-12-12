@@ -1,0 +1,84 @@
+@model VeterinarianFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<h2 class="h6 text-muted text-uppercase">Hekim Bilgileri</h2>
+<div class="row">
+    <div class="col-sm-4 mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
+
+<h2 class="h6 text-muted text-uppercase mt-2">Giriş Hesabı</h2>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        @if (!Model.IsNew)
+        {
+            <div class="form-text">Değiştirmek istemiyorsanız boş bırakın.</div>
+        }
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row mt-2">
+    <div class="col-md-6 mb-3">
+        <h2 class="h6 text-muted text-uppercase">@Html.DisplayNameFor(m => m.SelectedSpecialtyIds)</h2>
+        @foreach (var specialty in Model.AllSpecialties)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds" value="@specialty.Id"
+                       id="sp_@specialty.Id" checked="@Model.SelectedSpecialtyIds.Contains(specialty.Id)" />
+                <label class="form-check-label" for="sp_@specialty.Id">@specialty.Name</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <h2 class="h6 text-muted text-uppercase">@Html.DisplayNameFor(m => m.SelectedServiceIds)</h2>
+        @foreach (var service in Model.AllServices)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="@service.Id"
+                       id="sv_@service.Id" checked="@Model.SelectedServiceIds.Contains(service.Id)" />
+                <label class="form-check-label" for="sv_@service.Id">
+                    @service.Name
+                    @if (!service.IsActive)
+                    {
+                        <span class="badge text-bg-secondary">Pasif</span>
+                    }
+                </label>
+            </div>
+        }
+    </div>
+</div>
