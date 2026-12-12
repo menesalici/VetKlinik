@@ -1,0 +1,34 @@
+@model List<Specialty>
+@{
+    ViewData["Title"] = "Uzmanlık Alanları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Uzmanlık Alanları</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Uzmanlık</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm" style="max-width: 760px">
+        <thead class="table-light">
+            <tr>
+                <th>Uzmanlık Alanı</th>
+                <th>Hekim Sayısı</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var specialty in Model)
+            {
+                <tr>
+                    <td>@specialty.Name</td>
+                    <td>@specialty.Veterinarians.Count</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@specialty.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@specialty.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

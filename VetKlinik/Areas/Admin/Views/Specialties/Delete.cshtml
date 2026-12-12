@@ -1,0 +1,26 @@
+@model Specialty
+@{
+    ViewData["Title"] = "Uzmanlık Alanı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Uzmanlık Alanı Sil</h1>
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <p><strong>@Model.Name</strong> uzmanlık alanını silmek istediğinize emin misiniz?</p>
+                @if (Model.Veterinarians.Count > 0)
+                {
+                    <div class="alert alert-warning small">
+                        Bu alan @Model.Veterinarians.Count hekime atanmış. Silinirse hekimlerin uzmanlık listesinden de kaldırılır.
+                    </div>
+                }
+                <form asp-action="Delete" method="post" class="d-inline">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </div>
+    </div>
+</div>
