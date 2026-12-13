@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Infrastructure;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +62,10 @@ builder.Services.AddControllersWithViews(options =>
 // Türkçe karakterler HTML'de &#x15F; gibi kodlanmadan yazılsın
 builder.Services.Configure<WebEncoderOptions>(options =>
     options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+
+// İş kuralları servis katmanında
+builder.Services.AddScoped<PetService>();
+builder.Services.AddScoped<PhotoStorage>();
 
 var app = builder.Build();
 

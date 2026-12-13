@@ -1,0 +1,151 @@
+@model Pet
+@{
+    ViewData["Title"] = Model.Name;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var vaccinations = Model.Vaccinations.OrderByDescending(v => v.DateGiven).ToList();
+    var upcoming = Model.Vaccinations
+        .Where(v => v.NextDueDate.HasValue)
+        .OrderBy(v => v.NextDueDate)
+        .ToList();
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            @if (!string.IsNullOrEmpty(Model.PhotoPath))
+            {
+                <img src="@Model.PhotoPath" class="card-img-top pet-photo" alt="@Model.Name" />
+            }
+            else
+            {
+                <div class="pet-photo pet-photo-empty">🐾</div>
+            }
+            <div class="card-body">
+                <h1 class="h4">@Model.Name</h1>
+                <dl class="row small mb-0">
+                    <dt class="col-5">Tür</dt><dd class="col-7">@Model.Species</dd>
+                    <dt class="col-5">Irk</dt><dd class="col-7">@(Model.Breed ?? "-")</dd>
+                    <dt class="col-5">Doğum Tarihi</dt><dd class="col-7">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-5">Yaş</dt><dd class="col-7">@Model.AgeText()</dd>
+                    <dt class="col-5">Kilo</dt><dd class="col-7">@Model.Weight.ToString("0.##") kg</dd>
+                    @if (User.IsInRole(Roles.Admin))
+                    {
+                        <dt class="col-5">Sahibi</dt><dd class="col-7">@Model.Owner?.FullName</dd>
+                    }
+                </dl>
+            </div>
+            <div class="card-footer bg-white">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Aşı Takvimi</span>
+                <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-sm btn-primary">+ Aşı Ekle</a>
+            </div>
+            <div class="card-body">
+                @if (upcoming.Count == 0)
+                {
+                    <p class="text-muted mb-0">Planlanmış bir sonraki doz yok.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var vaccine in upcoming)
+                        {
+                            var days = vaccine.NextDueDate!.Value.DayNumber - today.DayNumber;
+                            <li class="d-flex justify-content-between border-bottom py-2">
+                                <span>@vaccine.VaccineName</span>
+                                <span>
+                                    @vaccine.NextDueDate.Value.ToString("dd.MM.yyyy")
+                                    @if (days < 0)
+                                    {
+                                        <span class="badge text-bg-danger ms-2">@(-days) gün gecikti</span>
+                                    }
+                                    else if (days <= 30)
+                                    {
+                                        <span class="badge text-bg-warning ms-2">@days gün kaldı</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-light border ms-2">@days gün kaldı</span>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Aşı Geçmişi</div>
+            @if (vaccinations.Count == 0)
+            {
+                <div class="card-body text-muted">Kayıtlı aşı yok.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Aşı</th>
+                                <th>Yapıldığı Tarih</th>
+                                <th>Sonraki Doz</th>
+                                <th>Not</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var vaccine in vaccinations)
+                            {
+                                <tr>
+                                    <td>@vaccine.VaccineName</td>
+                                    <td>@vaccine.DateGiven.ToString("dd.MM.yyyy")</td>
+                                    <td>@(vaccine.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    <td class="small text-muted">@vaccine.Notes</td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@vaccine.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                        <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@vaccine.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Randevu ve Muayene Geçmişi</div>
+            @if (Model.Appointments.Count == 0)
+            {
+                <div class="card-body text-muted">Henüz randevu yok.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var appointment in Model.Appointments.OrderByDescending(a => a.StartTime))
+                    {
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <span>@appointment.StartTime.ToString("dd.MM.yyyy HH:mm") · @appointment.Service?.Name · @appointment.Veterinarian?.FullName</span>
+                                <span class="badge @appointment.Status.BadgeClass()">@appointment.Status.DisplayName()</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(appointment.ExamNote))
+                            {
+                                <div class="small text-muted mt-1">Muayene notu: @appointment.ExamNote</div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

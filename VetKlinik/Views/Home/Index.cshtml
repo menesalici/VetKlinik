@@ -8,6 +8,10 @@
         <div class="col-lg-7">
             <h1 class="display-6 fw-semibold">@(Model.Clinic?.Name ?? "Veteriner Kliniği")</h1>
             <p class="lead mb-4">Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın, aşı takvimini kaçırmayın.</p>
+            @if (User.IsInRole(Roles.Member))
+            {
+                <a asp-controller="Pets" asp-action="Index" class="btn btn-vet btn-lg">Hayvanlarım</a>
+            }
             @if (User.Identity?.IsAuthenticated != true)
             {
                 <a asp-controller="Account" asp-action="Register" class="btn btn-vet btn-lg me-2">Hemen Üye Ol</a>

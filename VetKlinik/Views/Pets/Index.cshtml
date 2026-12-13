@@ -1,0 +1,68 @@
+@model List<Pet>
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = isAdmin ? "Tüm Evcil Hayvanlar" : "Hayvanlarım";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Hayvan Ekle</a>
+</div>
+
+<form method="get" class="mb-3" style="max-width: 360px">
+    <div class="input-group">
+        <input type="text" name="search" value="@ViewData["Search"]" class="form-control"
+               placeholder="@(isAdmin ? "Ad, tür veya sahip ara..." : "Ad veya tür ara...")" />
+        <button type="submit" class="btn btn-outline-secondary">Ara</button>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı hayvan yok. <a asp-action="Create">İlk dostunuzu ekleyin.</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        @foreach (var pet in Model)
+        {
+            var overdue = pet.Vaccinations.Count(v => v.NextDueDate < today);
+            var upcoming = pet.Vaccinations.Count(v => v.NextDueDate >= today && v.NextDueDate <= today.AddDays(30));
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(pet.PhotoPath))
+                    {
+                        <img src="@pet.PhotoPath" class="card-img-top pet-photo" alt="@pet.Name" />
+                    }
+                    else
+                    {
+                        <div class="pet-photo pet-photo-empty">🐾</div>
+                    }
+                    <div class="card-body">
+                        <h2 class="h5 card-title mb-1">@pet.Name</h2>
+                        <p class="small text-muted mb-2">@pet.Species @(string.IsNullOrEmpty(pet.Breed) ? "" : $"· {pet.Breed}") · @pet.AgeText()</p>
+                        @if (isAdmin)
+                        {
+                            <p class="small mb-2">Sahibi: @pet.Owner?.FullName</p>
+                        }
+                        @if (overdue > 0)
+                        {
+                            <span class="badge text-bg-danger">@overdue gecikmiş aşı</span>
+                        }
+                        @if (upcoming > 0)
+                        {
+                            <span class="badge text-bg-warning">@upcoming aşı yaklaşıyor</span>
+                        }
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Detay ve Aşılar</a>
+                        <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

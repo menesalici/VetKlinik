@@ -64,3 +64,18 @@ a {
 .input-validation-error {
   border-color: #dc3545;
 }
+
+/* Evcil hayvan kartı fotoğrafı */
+.pet-photo {
+  height: 180px;
+  object-fit: cover;
+}
+
+.pet-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  background: var(--vet-light);
+  border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
+}
