@@ -1,0 +1,26 @@
+@model Vaccination
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+    var pet = (Pet)ViewData["Pet"]!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-1">Aşı Kaydını Düzenle</h1>
+        <p class="text-muted mb-3">@pet.Name (@pet.Species)</p>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <partial name="_Form" model="Model" />
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a asp-controller="Pets" asp-action="Details" asp-route-id="@pet.Id" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

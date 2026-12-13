@@ -1,0 +1,23 @@
+@model Vaccination
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Aşı Kaydı Sil</h1>
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <p>
+                    <strong>@Model.Pet?.Name</strong> için @Model.DateGiven.ToString("dd.MM.yyyy") tarihli
+                    <strong>@Model.VaccineName</strong> kaydını silmek istediğinize emin misiniz?
+                </p>
+                <form asp-action="Delete" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                </form>
+                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </div>
+    </div>
+</div>
