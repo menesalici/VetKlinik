@@ -79,3 +79,22 @@ a {
   background: var(--vet-light);
   border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
 }
+
+/* Randevu formundaki saat butonları */
+.slot-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-height: 3rem;
+  align-items: center;
+}
+
+.slot-btn {
+  min-width: 7.5rem;
+}
+
+.slot-btn.active {
+  background-color: var(--vet-primary);
+  border-color: var(--vet-primary);
+  color: #fff;
+}

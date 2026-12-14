@@ -1,0 +1,25 @@
+@model AppointmentFormViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3">Randevu Al</h1>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post" id="appointmentForm" data-appointment-id="@Model.Id">
+                    <input type="hidden" asp-for="Id" />
+                    <partial name="_Form" model="Model" />
+                    <button type="submit" class="btn btn-primary">Randevu Talebi Gönder</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/appointment-form.js" asp-append-version="true"></script>
+}

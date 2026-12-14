@@ -1,0 +1,70 @@
+@model AppointmentFormViewModel
+@{
+    var today = DateTime.Today;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+@if (Model.Id == 0)
+{
+    <div class="mb-3">
+        <label asp-for="PetId" class="form-label"></label>
+        <select asp-for="PetId" asp-items="Model.Pets" class="form-select">
+            <option value="0">Hayvan seçiniz</option>
+        </select>
+        <span asp-validation-for="PetId" class="text-danger small"></span>
+    </div>
+}
+else
+{
+    <input type="hidden" asp-for="PetId" />
+    <div class="mb-3">
+        <label class="form-label">Evcil Hayvan</label>
+        <input class="form-control" value="@Model.PetName" disabled />
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="ServiceId" class="form-label"></label>
+        <select asp-for="ServiceId" asp-items="Model.Services" class="form-select">
+            <option value="0">Hizmet seçiniz</option>
+        </select>
+        <span asp-validation-for="ServiceId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="VeterinarianId" class="form-label"></label>
+        <select asp-for="VeterinarianId" asp-items="Model.Veterinarians" class="form-select">
+            <option value="0">@(Model.ServiceId > 0 ? "Hekim seçiniz" : "Önce hizmet seçiniz")</option>
+        </select>
+        <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" class="form-control"
+               min="@today.ToString("yyyy-MM-dd")"
+               max="@today.AddDays(AppointmentService.MaxDaysAhead).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Date" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8 mb-3">
+        <label class="form-label">Uygun Saatler</label>
+        <input type="hidden" asp-for="Time" />
+        <div id="slotArea" class="slot-area border rounded p-2 bg-light">
+            <span class="text-muted small">Hizmet, hekim ve tarih seçince boş saatler burada listelenir.</span>
+        </div>
+        <span asp-validation-for="Time" class="text-danger small" id="timeError"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="OwnerNote" class="form-label"></label>
+    <textarea asp-for="OwnerNote" class="form-control" rows="3" placeholder="Ör. iki gündür iştahsız, aşı karnesini getireceğim..."></textarea>
+    <span asp-validation-for="OwnerNote" class="text-danger small"></span>
+</div>
+
+<div class="alert alert-info small py-2">
+    Randevunuz önce <strong>"Bekliyor"</strong> durumunda oluşturulur, hekim veya klinik onayladığında kesinleşir.
+</div>
