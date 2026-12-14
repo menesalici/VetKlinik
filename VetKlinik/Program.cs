@@ -65,6 +65,7 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 
 // İş kuralları servis katmanında
 builder.Services.AddScoped<PetService>();
+builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<PhotoStorage>();
 
 var app = builder.Build();
