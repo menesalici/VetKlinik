@@ -1,0 +1,64 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">Randevu Detayı</h1>
+            <span class="badge fs-6 @Model.Status.BadgeClass()">@Model.Status.DisplayName()</span>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih</dt>
+                    <dd class="col-sm-8">@Model.StartTime.ToString("dd MMMM yyyy dddd")</dd>
+                    <dt class="col-sm-4">Saat</dt>
+                    <dd class="col-sm-8">@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">@Model.Pet?.Name</a>
+                        <span class="text-muted">(@Model.Pet?.Species)</span>
+                    </dd>
+                    @if (User.IsInRole(Roles.Admin))
+                    {
+                        <dt class="col-sm-4">Sahibi</dt>
+                        <dd class="col-sm-8">@Model.Pet?.Owner?.FullName · @Model.Pet?.Owner?.Email</dd>
+                    }
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Service?.Name</dd>
+                    <dt class="col-sm-4">Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veterinarian?.FullName</dd>
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Price.ToString("C2")</dd>
+                    <dt class="col-sm-4">Talep Tarihi</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                    @if (!string.IsNullOrEmpty(Model.OwnerNote))
+                    {
+                        <dt class="col-sm-4">Notunuz</dt>
+                        <dd class="col-sm-8">@Model.OwnerNote</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.RejectReason))
+                    {
+                        <dt class="col-sm-4 text-danger">Red Nedeni</dt>
+                        <dd class="col-sm-8 text-danger">@Model.RejectReason</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ExamNote))
+                    {
+                        <dt class="col-sm-4">Muayene Notu</dt>
+                        <dd class="col-sm-8" style="white-space: pre-line">@Model.ExamNote</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">Randevularıma Dön</a>
+        @if (AppointmentService.CanChange(Model))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Değiştir</a>
+            <a asp-action="Cancel" asp-route-id="@Model.Id" class="btn btn-outline-danger">İptal Et</a>
+        }
+    </div>
+</div>

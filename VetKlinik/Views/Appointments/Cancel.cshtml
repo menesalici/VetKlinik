@@ -1,0 +1,25 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Randevu İptali";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Randevu İptali</h1>
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <p>
+                    <strong>@Model.Pet?.Name</strong> için
+                    <strong>@Model.StartTime.ToString("dd.MM.yyyy HH:mm")</strong> tarihli
+                    <strong>@Model.Service?.Name</strong> randevusunu (@Model.Veterinarian?.FullName) iptal etmek istediğinize emin misiniz?
+                </p>
+                <p class="small text-muted">İptal edilen saat başka hastalara açılır.</p>
+                <form asp-action="Cancel" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">Evet, İptal Et</button>
+                </form>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </div>
+    </div>
+</div>

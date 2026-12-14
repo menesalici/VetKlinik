@@ -35,6 +35,7 @@
                 </dl>
             </div>
             <div class="card-footer bg-white">
+                <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-sm btn-primary">Randevu Al</a>
                 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                 <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
@@ -135,7 +136,8 @@
                     {
                         <li class="list-group-item">
                             <div class="d-flex justify-content-between">
-                                <span>@appointment.StartTime.ToString("dd.MM.yyyy HH:mm") · @appointment.Service?.Name · @appointment.Veterinarian?.FullName</span>
+                                <a asp-controller="Appointments" asp-action="Details" asp-route-id="@appointment.Id">@appointment.StartTime.ToString("dd.MM.yyyy HH:mm")</a>
+                                <span class="flex-grow-1 ms-2">@appointment.Service?.Name · @appointment.Veterinarian?.FullName</span>
                                 <span class="badge @appointment.Status.BadgeClass()">@appointment.Status.DisplayName()</span>
                             </div>
                             @if (!string.IsNullOrEmpty(appointment.ExamNote))
