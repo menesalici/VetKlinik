@@ -208,6 +208,103 @@ public class AppointmentService(ApplicationDbContext db, PetService petService)
         return result;
     }
 
+    // ---- Hekim ve admin işlemleri ----
+    // Hekim sadece kendisine gelen randevuları, admin hepsini yönetebilir (VisibleAppointments filtresi sayesinde).
+
+    // Bekleyen randevuyu onaylar
+    public async Task<AppointmentResult> ApproveAsync(int id, string userId, bool isAdmin, bool isVet)
+    {
+        var result = await LoadForStaffAsync(id, userId, isAdmin, isVet);
+        var appointment = result.Appointment;
+        if (appointment == null)
+            return result;
+
+        if (appointment.Status != AppointmentStatus.Pending)
+            result.AddError("", "Sadece bekleyen randevular onaylanabilir.");
+        else if (appointment.StartTime <= DateTime.Now)
+            result.AddError("", "Saati geçmiş bir randevu onaylanamaz.");
+
+        if (!result.Succeeded)
+            return result;
+
+        appointment.Status = AppointmentStatus.Approved;
+        appointment.RejectReason = null;
+        await db.SaveChangesAsync();
+        return result;
+    }
+
+    // Bekleyen ya da onaylı (henüz gerçekleşmemiş) randevuyu red nedeniyle birlikte reddeder
+    public async Task<AppointmentResult> RejectAsync(int id, string? reason, string userId, bool isAdmin, bool isVet)
+    {
+        var result = await LoadForStaffAsync(id, userId, isAdmin, isVet);
+        var appointment = result.Appointment;
+        if (appointment == null)
+            return result;
+
+        reason = reason?.Trim();
+        if (string.IsNullOrEmpty(reason) || reason.Length < 5)
+            result.AddError("RejectReason", "Red nedeni en az 5 karakter olmalıdır.");
+        else if (reason.Length > 250)
+            result.AddError("RejectReason", "Red nedeni en fazla 250 karakter olabilir.");
+        else if (!CanChange(appointment))
+            result.AddError("", "Sadece ileri tarihli, bekleyen veya onaylı randevular reddedilebilir.");
+
+        if (!result.Succeeded)
+            return result;
+
+        appointment.Status = AppointmentStatus.Rejected;
+        appointment.RejectReason = reason;
+        await db.SaveChangesAsync();
+        return result;
+    }
+
+    // Muayene yapıldıktan sonra randevuyu tamamlar ve muayene notunu yazar.
+    // Tamamlanmış randevunun notu sonradan düzeltilebilir.
+    public async Task<AppointmentResult> CompleteAsync(int id, string? examNote, string userId, bool isAdmin, bool isVet)
+    {
+        var result = await LoadForStaffAsync(id, userId, isAdmin, isVet);
+        var appointment = result.Appointment;
+        if (appointment == null)
+            return result;
+
+        examNote = examNote?.Trim();
+        if (string.IsNullOrEmpty(examNote) || examNote.Length < 5)
+            result.AddError("ExamNote", "Muayene notu en az 5 karakter olmalıdır.");
+        else if (examNote.Length > 2000)
+            result.AddError("ExamNote", "Muayene notu en fazla 2000 karakter olabilir.");
+        else if (appointment.Status != AppointmentStatus.Approved && appointment.Status != AppointmentStatus.Completed)
+            result.AddError("", "Sadece onaylı randevular tamamlanabilir.");
+        else if (appointment.StartTime > DateTime.Now)
+            result.AddError("", "Randevu saati gelmeden muayene tamamlanamaz.");
+
+        if (!result.Succeeded)
+            return result;
+
+        appointment.Status = AppointmentStatus.Completed;
+        appointment.ExamNote = examNote;
+        await db.SaveChangesAsync();
+        return result;
+    }
+
+    private async Task<AppointmentResult> LoadForStaffAsync(int id, string userId, bool isAdmin, bool isVet)
+    {
+        var result = new AppointmentResult();
+        if (!isAdmin && !isVet)
+        {
+            result.NotFound = true;
+            result.AddError("", "Randevu bulunamadı.");
+            return result;
+        }
+
+        result.Appointment = await FindAsync(id, userId, isAdmin, isVet);
+        if (result.Appointment == null)
+        {
+            result.NotFound = true;
+            result.AddError("", "Randevu bulunamadı.");
+        }
+        return result;
+    }
+
     public static bool CanChange(Appointment appointment) =>
         BlockingStatuses.Contains(appointment.Status) && appointment.StartTime > DateTime.Now;
 
