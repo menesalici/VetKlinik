@@ -1,0 +1,122 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Randevu İnceleme";
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var vaccinations = ViewData["Vaccinations"] as List<Vaccination> ?? [];
+    var now = DateTime.Now;
+    var canApprove = Model.Status == AppointmentStatus.Pending && Model.StartTime > now;
+    var canReject = AppointmentService.CanChange(Model);
+    var canComplete = (Model.Status == AppointmentStatus.Approved || Model.Status == AppointmentStatus.Completed) && Model.StartTime <= now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Randevu İnceleme</h1>
+    <span class="badge fs-6 @Model.Status.BadgeClass()">@Model.Status.DisplayName()</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih</dt>
+                    <dd class="col-sm-8">@Model.StartTime.ToString("dd MMMM yyyy dddd")</dd>
+                    <dt class="col-sm-4">Saat</dt>
+                    <dd class="col-sm-8">@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Service?.Name · @Model.Price.ToString("C2")</dd>
+                    <dt class="col-sm-4">Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veterinarian?.FullName</dd>
+                    <dt class="col-sm-4">Hayvan</dt>
+                    <dd class="col-sm-8">@Model.Pet?.Name · @Model.Pet?.Species @Model.Pet?.Breed · @(Model.Pet == null ? "" : Model.Pet.AgeText()) · @Model.Pet?.Weight kg</dd>
+                    <dt class="col-sm-4">Sahibi</dt>
+                    <dd class="col-sm-8">@Model.Pet?.Owner?.FullName · @Model.Pet?.Owner?.Email</dd>
+                    @if (!string.IsNullOrEmpty(Model.OwnerNote))
+                    {
+                        <dt class="col-sm-4">Sahibin Notu</dt>
+                        <dd class="col-sm-8">@Model.OwnerNote</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.RejectReason))
+                    {
+                        <dt class="col-sm-4 text-danger">Red Nedeni</dt>
+                        <dd class="col-sm-8 text-danger">@Model.RejectReason</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        @if (canComplete)
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Muayene Notu</div>
+                <div class="card-body">
+                    <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                        <textarea name="examNote" class="form-control mb-2" rows="5" required minlength="5" maxlength="2000"
+                                  placeholder="Bulgular, uygulanan tedavi, öneriler...">@Model.ExamNote</textarea>
+                        <button type="submit" class="btn btn-primary">@(Model.Status == AppointmentStatus.Completed ? "Notu Güncelle" : "Muayeneyi Tamamla")</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Model.ExamNote))
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Muayene Notu</div>
+                <div class="card-body" style="white-space: pre-line">@Model.ExamNote</div>
+            </div>
+        }
+
+        @if (canApprove || canReject)
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    @if (canApprove)
+                    {
+                        <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="mb-3">
+                            <button type="submit" class="btn btn-success">Randevuyu Onayla</button>
+                        </form>
+                    }
+                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                        <label for="rejectReason" class="form-label">Reddetmek için neden yazın</label>
+                        <div class="input-group">
+                            <input type="text" id="rejectReason" name="rejectReason" class="form-control" required minlength="5" maxlength="250"
+                                   placeholder="Ör. hekim o gün izinli, başka saat seçebilirsiniz" />
+                            <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        @if (isAdmin)
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Kaydı Sil</a>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Aşı Geçmişi</div>
+            @if (vaccinations.Count == 0)
+            {
+                <div class="card-body text-muted">Aşı kaydı yok.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var v in vaccinations)
+                    {
+                        <li class="list-group-item small">
+                            <strong>@v.VaccineName</strong> · @v.DateGiven.ToString("dd.MM.yyyy")
+                            @if (v.NextDueDate.HasValue)
+                            {
+                                <span class="text-muted">· sonraki: @v.NextDueDate.Value.ToString("dd.MM.yyyy")</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
