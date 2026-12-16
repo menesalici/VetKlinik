@@ -39,6 +39,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
+
+    // API isteklerinde giriş sayfasına yönlendirme yerine 401/403 dönülsün
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddControllersWithViews(options =>
@@ -95,7 +113,9 @@ else
 }
 
 // 404, 403 gibi durumlarda Türkçe hata sayfası göster
-app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
+// API isteklerinde HTML hata sayfası değil, sade durum kodu dönsün
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
 
 app.UseHttpsRedirection();
 app.UseRouting();
