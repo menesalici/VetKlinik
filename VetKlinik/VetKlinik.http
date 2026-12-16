@@ -43,3 +43,31 @@ POST {{host}}/api/appointments/1/cancel
 
 ### Hizmet raporu (sadece admin)
 GET {{host}}/api/reports/services?from=2026-12-01&to=2026-12-31
+
+### ---------------- MCP sunucusu ----------------
+# Anahtar üye girişinden sonra "Asistan (MCP)" sayfasından alınır, buraya yapıştırılır.
+@mcpToken = vk_buraya_anahtarinizi_yapistirin
+
+### MCP araç listesi
+POST {{host}}/mcp
+Authorization: Bearer {{mcpToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+
+### MCP: uygun saatler
+POST {{host}}/mcp
+Authorization: Bearer {{mcpToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "uygun_saatler", "arguments": {"serviceId": 1, "tarih": "2026-12-18"}}}
+
+### MCP: randevu oluştur (veri yazan araç)
+POST {{host}}/mcp
+Authorization: Bearer {{mcpToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "randevu_olustur", "arguments": {"petId": 1, "serviceId": 1, "veterinarianId": 1, "baslangic": "2026-12-18 10:30", "not": "MCP ile alındı"}}}
