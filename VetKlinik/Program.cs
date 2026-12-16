@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.Extensions.WebEncoders;
@@ -6,8 +7,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using VetKlinik.Data;
 using VetKlinik.Infrastructure;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -88,7 +91,8 @@ builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<PhotoStorage>();
 builder.Services.AddScoped<McpTokenService>();
 
-// MCP istemcisi kişisel anahtarla (Bearer) bağlanacak, çerezle değil. Sadece üye rolü.
+// MCP sunucusu: istemci kişisel anahtarla (Bearer) bağlanıyor, çerezle değil.
+// Sadece üye rolü kullanabiliyor, araçlar aynı servis katmanını çağırıyor.
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(McpTokenAuthenticationHandler.SchemeName, null);
 builder.Services.AddAuthorization(options =>
@@ -96,6 +100,20 @@ builder.Services.AddAuthorization(options =>
         .AddAuthenticationSchemes(McpTokenAuthenticationHandler.SchemeName)
         .RequireAuthenticatedUser()
         .RequireRole(Roles.Member)));
+
+builder.Services.AddHttpContextAccessor();
+// Araç cevaplarında Türkçe karakterler \u015F gibi kaçışlı gitmesin, asistan düz metin görsün
+var mcpJsonOptions = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+{
+    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+};
+builder.Services.AddMcpServer(options =>
+    {
+        options.ServerInfo = new() { Name = "VetKlinik", Version = "1.0" };
+        options.ServerInstructions = "Veteriner kliniği asistanı. Giriş yapan üyenin hayvanları, aşı takvimi ve randevuları üzerinde çalışır.";
+    })
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<VetKlinikTools>(mcpJsonOptions);
 
 var app = builder.Build();
 
@@ -135,6 +153,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization("McpUye");
 
 app.MapControllerRoute(
         name: "areas",
