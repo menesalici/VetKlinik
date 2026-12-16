@@ -1,0 +1,97 @@
+@model McpAccessViewModel
+@{
+    ViewData["Title"] = "MCP Erişim Anahtarı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-3">MCP Erişim Anahtarı</h1>
+        <p class="text-muted">
+            Claude Desktop, MCP Inspector gibi bir yapay zekâ asistanını kliniğe bağlayarak
+            hayvanlarınızı, aşı takviminizi ve randevularınızı sohbet üzerinden sorgulayabilir,
+            yeni randevu alabilirsiniz. Asistan sadece sizin kayıtlarınızı görebilir.
+        </p>
+
+        @if (Model.NewToken != null)
+        {
+            <div class="alert alert-warning">
+                <strong>Anahtarınız oluşturuldu.</strong> Bu anahtar bir daha gösterilmeyecek, şimdi kopyalayın.
+                Başkasıyla paylaşmayın; anahtarı bilen kişi sizin adınıza randevu alabilir.
+                <div class="input-group mt-2">
+                    <input type="text" id="mcpToken" class="form-control font-monospace" value="@Model.NewToken" readonly />
+                    <button type="button" class="btn btn-outline-dark" id="copyToken">Kopyala</button>
+                </div>
+            </div>
+        }
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h5">Durum</h2>
+                @if (Model.HasToken)
+                {
+                    <p class="mb-3">
+                        Aktif bir anahtarınız var (oluşturulma: @Model.CreatedAt!.Value.ToString("dd.MM.yyyy HH:mm")).
+                        Yeni anahtar oluşturursanız eskisi geçersiz olur.
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-3">Henüz bir erişim anahtarınız yok.</p>
+                }
+
+                <form asp-action="Create" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-primary">@(Model.HasToken ? "Yeni Anahtar Oluştur" : "Anahtar Oluştur")</button>
+                </form>
+                @if (Model.HasToken)
+                {
+                    <form asp-action="Revoke" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Anahtarı İptal Et</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Bağlantı bilgileri</h2>
+                <dl class="row mb-2">
+                    <dt class="col-sm-3">Sunucu adresi</dt>
+                    <dd class="col-sm-9"><code>@Model.ServerUrl</code></dd>
+                    <dt class="col-sm-3">Taşıma</dt>
+                    <dd class="col-sm-9">Streamable HTTP</dd>
+                    <dt class="col-sm-3">Başlık</dt>
+                    <dd class="col-sm-9"><code>Authorization: Bearer &lt;anahtarınız&gt;</code></dd>
+                </dl>
+                <p class="small text-muted mb-1">Örnek istemci ayarı:</p>
+<pre class="bg-light border rounded p-2 small mb-3"><code>{
+  "mcpServers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@Model.ServerUrl",
+      "headers": { "Authorization": "Bearer &lt;anahtarınız&gt;" }
+    }
+  }
+}</code></pre>
+                <h3 class="h6">Araçlar</h3>
+                <ul class="small mb-0">
+                    <li><code>hizmetler</code> – hizmet listesi, süre ve fiyat</li>
+                    <li><code>hayvanlarim</code> – kayıtlı evcil hayvanlarınız</li>
+                    <li><code>asi_takvimi</code> – yapılmış, yaklaşan ve gecikmiş aşılar</li>
+                    <li><code>uygun_saatler</code> – seçilen gün ve hizmet için boş hekim saatleri</li>
+                    <li><code>randevularim</code> – randevularınız</li>
+                    <li><code>randevu_olustur</code> – yeni randevu (Bekliyor olarak kaydedilir)</li>
+                    <li><code>randevu_iptal</code> – randevu iptali</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#copyToken").on("click", function () {
+            navigator.clipboard.writeText($("#mcpToken").val());
+            $(this).text("Kopyalandı");
+        });
+    </script>
+}

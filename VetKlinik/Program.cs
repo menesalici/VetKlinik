@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.Extensions.WebEncoders;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -85,6 +86,16 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 builder.Services.AddScoped<PetService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<PhotoStorage>();
+builder.Services.AddScoped<McpTokenService>();
+
+// MCP istemcisi kişisel anahtarla (Bearer) bağlanacak, çerezle değil. Sadece üye rolü.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(McpTokenAuthenticationHandler.SchemeName, null);
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("McpUye", policy => policy
+        .AddAuthenticationSchemes(McpTokenAuthenticationHandler.SchemeName)
+        .RequireAuthenticatedUser()
+        .RequireRole(Roles.Member)));
 
 var app = builder.Build();
 
@@ -113,8 +124,8 @@ else
 }
 
 // 404, 403 gibi durumlarda Türkçe hata sayfası göster
-// API isteklerinde HTML hata sayfası değil, sade durum kodu dönsün
-app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+// API ve MCP isteklerinde HTML hata sayfası değil, sade durum kodu dönsün
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api") && !context.Request.Path.StartsWithSegments("/mcp"),
     branch => branch.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
 
 app.UseHttpsRedirection();
