@@ -1,0 +1,45 @@
+# VetKlinik REST API örnek istekleri (VS Code REST Client / Visual Studio .http)
+# Kişisel uçlar için önce tarayıcıdan giriş yapıp çerezi (.AspNetCore.Identity.Application) kullanın.
+@host = http://localhost:5123
+
+### Hizmetler (herkese açık)
+GET {{host}}/api/services?maxDuration=30
+
+### Hekimler - uzmanlık / hizmet / gün filtresi
+GET {{host}}/api/veterinarians?specialtyId=3&day=Monday
+
+### Hekim detayı ve çalışma saatleri
+GET {{host}}/api/veterinarians/3
+
+### Belirli gün bir hizmet için boş saati olan hekimler
+GET {{host}}/api/veterinarians/available?serviceId=1&date=2026-12-18
+
+### Bir hekimin boş saatleri
+GET {{host}}/api/veterinarians/1/slots?serviceId=1&date=2026-12-18
+
+### Kendi hayvanlarım (giriş gerekli)
+GET {{host}}/api/pets
+
+### Yaklaşan aşılar (60 gün)
+GET {{host}}/api/pets/1/vaccinations?filter=upcoming&days=60
+
+### Randevularım
+GET {{host}}/api/appointments?status=Pending&from=2026-12-01&to=2026-12-31
+
+### Randevu oluştur -> 201 Created
+POST {{host}}/api/appointments
+Content-Type: application/json
+
+{
+  "petId": 1,
+  "serviceId": 1,
+  "veterinarianId": 1,
+  "startTime": "2026-12-18T10:00:00",
+  "ownerNote": "Kontrol muayenesi"
+}
+
+### Randevu iptal
+POST {{host}}/api/appointments/1/cancel
+
+### Hizmet raporu (sadece admin)
+GET {{host}}/api/reports/services?from=2026-12-01&to=2026-12-31
