@@ -217,3 +217,14 @@ Content-Type: application/json
 
 **Yapay zekâ kullanımı:** Proje geliştirilirken Claude (Anthropic) yapay zekâ asistanından kod yazımı, hata ayıklama ve
 test aşamalarında yardım alınmıştır.
+
+## Ekran Görüntüleri
+
+| Ana sayfa | Giriş | Kayıt |
+|---|---|---|
+| ![Ana sayfa](docs/anasayfa.png) | ![Giriş](docs/giris.png) | ![Kayıt](docs/kayit.png) |
+
+REST API – hekim listesi ve uygun hekimler:
+
+![API hekimler](docs/api-hekimler.png)
+![API uygun hekimler](docs/api-uygun-hekimler.png)
