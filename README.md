@@ -68,15 +68,72 @@ erDiagram
     Veterinarian }o--o{ Specialty : "uzmanlık"
     Veterinarian }o--o{ Service : "verdiği hizmetler"
 
-    ApplicationUser { string Id string FirstName string LastName string Email }
-    Pet { int Id string Name string Species string Breed date BirthDate decimal Weight string OwnerId }
-    Vaccination { int Id int PetId string VaccineName date DateGiven date NextDueDate }
-    Service { int Id string Name int DurationMinutes decimal Price bool IsActive }
-    Specialty { int Id string Name }
-    Veterinarian { int Id string UserId string Title bool IsActive }
-    VetAvailability { int Id int VeterinarianId int DayOfWeek time StartTime time EndTime }
-    Appointment { int Id int PetId int ServiceId int VeterinarianId datetime StartTime int DurationMinutes decimal Price int Status string RejectReason string ExamNote }
-    Clinic { int Id string Name string Address string Phone time OpenTime time CloseTime }
+    ApplicationUser {
+        string Id
+        string FirstName
+        string LastName
+        string Email
+    }
+    Pet {
+        int Id
+        string Name
+        string Species
+        string Breed
+        date BirthDate
+        decimal Weight
+        string OwnerId
+    }
+    Vaccination {
+        int Id
+        int PetId
+        string VaccineName
+        date DateGiven
+        date NextDueDate
+    }
+    Service {
+        int Id
+        string Name
+        int DurationMinutes
+        decimal Price
+        bool IsActive
+    }
+    Specialty {
+        int Id
+        string Name
+    }
+    Veterinarian {
+        int Id
+        string UserId
+        string Title
+        bool IsActive
+    }
+    VetAvailability {
+        int Id
+        int VeterinarianId
+        int DayOfWeek
+        time StartTime
+        time EndTime
+    }
+    Appointment {
+        int Id
+        int PetId
+        int ServiceId
+        int VeterinarianId
+        datetime StartTime
+        int DurationMinutes
+        decimal Price
+        int Status
+        string RejectReason
+        string ExamNote
+    }
+    Clinic {
+        int Id
+        string Name
+        string Address
+        string Phone
+        time OpenTime
+        time CloseTime
+    }
 ```
 
 ## Randevu Kuralları
